@@ -121,7 +121,7 @@ body[data-tool=pen] .textLayer{pointer-events:none}
   .rd-btn{font-size:13px;padding:0 10px}
   .rd-pager{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;padding:4px 8px 4px 10px;border-radius:99px;background:var(--fg);color:var(--card);box-shadow:0 4px 16px rgba(31,27,58,.35)}
   .rd-pager > span:first-child{display:none}
-  .rd-pager input{width:56px}
+  .rd-pager input{width:56px;color:var(--card);border-color:currentColor;background:transparent} /* a pílula usa as cores do tema: texto fixo branco sumia no modo escuro */
   .rd-tools{flex-wrap:wrap;overflow:visible;gap:6px;padding:8px 12px}
   .rd-tool-group,.rd-zoom{display:contents}
   .rd-tool{height:38px;min-height:38px;padding:0 10px;font-size:13px}

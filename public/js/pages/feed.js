@@ -713,6 +713,21 @@ $('q').addEventListener(
 $('cat').addEventListener('change', () => loadMaterials());
 $('area')?.addEventListener('change', () => loadMaterials());
 
+// Atividades recentes: no celular o título abre e fecha o cartão (no computador fica sempre aberto)
+{
+  const card = $('act-card');
+  const toggle = $('act-toggle');
+  const mobile = window.matchMedia('(max-width: 900px)');
+  const syncAria = () => toggle?.setAttribute('aria-expanded', String(!mobile.matches || !card.classList.contains('collapsed')));
+  toggle?.addEventListener('click', () => {
+    if (!mobile.matches) return;
+    card.classList.toggle('collapsed');
+    syncAria();
+  });
+  mobile.addEventListener('change', syncAria);
+  syncAria();
+}
+
 // Botão voltar/avançar do navegador entre as telas (/feed, /meus-arquivos...)
 window.addEventListener('popstate', () => {
   const key = feedViewFromPath(location.pathname) ?? 'feed';
