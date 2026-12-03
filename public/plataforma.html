@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="js/lib/theme-init.js"></script>
 <meta name="robots" content="noindex, follow">
 <title>Plataforma – Estudaí!</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,11 +13,12 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png?v=4">
 <link rel="icon" type="image/png" sizes="512x512" href="/assets/img/favicon-512.png?v=4">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png?v=4">
-<meta name="theme-color" content="#0d1838">
+<meta name="theme-color" content="#3B2F8F">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/platform.css">
   <link rel="stylesheet" href="css/confirm-dialog.css">
 <link rel="stylesheet" href="css/feed.css">
+<link rel="stylesheet" href="css/dark.css">
 <style>
 /* --- ESTILOS DO BOTÃO DE ANEXO E MENU --- */
 .send { display: flex; gap: 8px; align-items: center; position: relative; }
@@ -33,7 +35,7 @@
   transition: 0.2s; 
   flex-shrink: 0;
 }
-.attach-btn:hover { color: #fff; border-color: var(--pur); background: var(--card); }
+.attach-btn:hover { color: var(--pur); border-color: var(--pur); background: var(--card); }
 .attach-btn:disabled { opacity: 0.5; cursor: wait; }
 .attach-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -46,7 +48,7 @@
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  box-shadow: 0 4px 16px rgba(31,27,58,0.18);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -168,9 +170,6 @@
       <strong style="font-family:'Baloo 2',sans-serif;font-size:18px" id="topbar-title">Explorar materiais</strong>
       <div class="actions">
         <span class="hi" id="hi" style="color:var(--yel);font-weight:700;font-size:14px"></span>
-        <a class="icon-btn" href="/profile" aria-label="Perfil">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
-        </a>
       </div>
     </div>
     <div class="content">
@@ -305,12 +304,16 @@
     <h3>Publicar material</h3><span class="ul"></span>
     <label for="nt">Nome do material</label>
     <input id="nt" required maxlength="80" placeholder="Ex.: Guia prático de roteadores Wi‑Fi">
+    <div class="fgrid">
+    <div>
     <label for="nc">Tipo</label>
     <select id="nc" required>
       <option value="Apostila">Apostila</option>
       <option value="Resumo">Resumo</option>
     </select>
-    <label for="na">Área (identificação do filtro)</label>
+    </div>
+    <div>
+    <label for="na">Área (filtro)</label>
     <select id="na" required>
       <option value="" disabled selected>Em qual área se encaixa?</option>
       <option>Tecnologia</option>
@@ -324,14 +327,22 @@
       <option>Educação</option>
       <option>Outros</option>
     </select>
+    </div>
+    </div>
     <p class="hint">Escolha a área ampla. Ex.: roteadores Wi‑Fi → Tecnologia; células → Natureza e Saúde.</p>
     <label for="nd">Tema ou assunto (opcional)</label>
     <input id="nd" maxlength="60" placeholder="Ex.: Roteadores Wi‑Fi, Funções do 1º grau, Revolução Industrial">
     <label for="ns">Breve resumo</label>
     <textarea id="ns" maxlength="300" placeholder="Em poucas linhas, o que a pessoa vai encontrar neste material?"></textarea>
     <label for="nf">Arquivo</label>
-    <input id="nf" type="file" required accept=".pdf,.doc,.docx,.ppt,.pptx,.odt,.txt">
-    <p class="hint">PDF, Word, PowerPoint ou texto, até 25 MB.</p>
+    <div class="filepick" id="fp-material">
+      <input id="nf" class="filepick-input" type="file" required accept=".pdf,.doc,.docx,.ppt,.pptx,.odt,.txt" aria-describedby="nf-sub">
+      <div class="filepick-box" aria-hidden="true">
+        <span class="filepick-icon"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg></span>
+        <span class="filepick-text"><span class="filepick-title" id="nf-name">Escolha ou arraste o arquivo aqui</span><span class="filepick-sub" id="nf-sub">PDF, Word, PowerPoint ou texto · até 25 MB</span></span>
+        <span class="filepick-action" id="nf-action">Escolher arquivo</span>
+      </div>
+    </div>
     <p class="err" id="me" role="alert"></p>
     <div class="btns"><button class="btn" type="submit" id="mb">Publicar</button><button class="btn o" type="button" data-action="close-modal">Cancelar</button></div>
   </form>
@@ -378,5 +389,6 @@
   </div><!-- .main -->
 </div><!-- .layout -->
 <script type="module" src="js/pages/platform.js"></script>
+<script type="module" src="js/lib/theme.js"></script>
 </body>
 </html>

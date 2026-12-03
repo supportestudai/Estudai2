@@ -10,7 +10,7 @@
   gap: 12px;
   padding: 10px 14px;
   border-radius: 12px;
-  color: var(--mut, #a9b3d1);
+  color: var(--on-bar-mut, #D9D6F5);
   text-decoration: none;
   font: 600 15px Nunito, sans-serif;
   border: 0;
@@ -26,7 +26,7 @@
 .side-foot .a11y-side-btn:focus-visible,
 .a11y-side-btn:hover,
 .a11y-side-btn:focus-visible {
-  background: rgba(132, 121, 220, 0.15);
+  background: rgba(255, 255, 255, .14);
   color: #fff;
 }
 
@@ -59,19 +59,19 @@
   min-width: 48px;
   min-height: 48px;
   padding: 0;
-  border: 2px solid var(--line, #26356a);
+  border: 2px solid var(--line, #D9D6EC);
   border-radius: 12px;
-  background: var(--card, #111c42);
-  color: var(--fg, #f1f3fa);
+  background: var(--card, #FFFFFF);
+  color: var(--fg, #1F1B3A);
   cursor: pointer;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 4px 16px rgba(31, 27, 58, 0.25);
   transition: background 0.15s, border-color 0.15s;
 }
 
 .a11y-trigger:hover,
 .a11y-trigger:focus-visible {
-  background: var(--pur2, #4b41a6);
-  border-color: var(--pur, #8479dc);
+  background: var(--pur2, #3B2F8F);
+  border-color: var(--pur, #3B2F8F);
   color: #fff;
 }
 
@@ -103,11 +103,11 @@ body:has(#sidebar #a11y-trigger) .a11y-trigger:not(.a11y-side-btn) {
   max-height: min(70vh, 480px);
   overflow-y: auto;
   padding: 16px;
-  border: 1px solid var(--line, #26356a);
+  border: 1px solid var(--line, #D9D6EC);
   border-radius: 16px;
-  background: var(--panel, #0e1838);
-  color: var(--fg, #f1f3fa);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  background: var(--panel, #FFFFFF);
+  color: var(--fg, #1F1B3A);
+  box-shadow: 0 8px 32px rgba(31, 27, 58, 0.3);
   font: 400 15px/1.5 Nunito, system-ui, sans-serif;
   user-select: text;
   -webkit-user-select: text;
@@ -131,7 +131,7 @@ body:has(#sidebar #a11y-trigger) .a11y-trigger:not(.a11y-side-btn) {
 
 .a11y-panel .a11y-desc {
   margin: 0 0 14px;
-  color: var(--mut, #a9b3d1);
+  color: var(--mut, #5B5680);
   font-size: 13px;
 }
 
@@ -146,7 +146,7 @@ body:has(#sidebar #a11y-trigger) .a11y-trigger:not(.a11y-side-btn) {
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: var(--mut, #a9b3d1);
+  color: var(--mut, #5B5680);
   font-size: 22px;
   line-height: 1;
   cursor: pointer;
@@ -154,8 +154,8 @@ body:has(#sidebar #a11y-trigger) .a11y-trigger:not(.a11y-side-btn) {
 
 .a11y-panel .a11y-close:hover,
 .a11y-panel .a11y-close:focus-visible {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.08);
+  color: var(--fg, #1F1B3A);
+  background: var(--tint, #EDEBF8);
 }
 
 .a11y-group {
@@ -186,23 +186,23 @@ body:has(#sidebar #a11y-trigger) .a11y-trigger:not(.a11y-side-btn) {
   min-height: 44px;
   min-width: 44px;
   padding: 8px 14px;
-  border: 1px solid var(--line, #26356a);
+  border: 1px solid var(--line, #D9D6EC);
   border-radius: 10px;
-  background: var(--card, #111c42);
-  color: var(--fg, #f1f3fa);
+  background: var(--card, #FFFFFF);
+  color: var(--fg, #1F1B3A);
   font: 600 14px Nunito, system-ui, sans-serif;
   cursor: pointer;
 }
 
 .a11y-btn:hover,
 .a11y-btn:focus-visible {
-  border-color: var(--pur, #8479dc);
-  background: rgba(132, 121, 220, 0.15);
+  border-color: var(--pur, #3B2F8F);
+  background: var(--tint, #EDEBF8);
 }
 
 .a11y-btn[aria-pressed="true"] {
-  background: var(--pur2, #4b41a6);
-  border-color: var(--pur, #8479dc);
+  background: var(--pur2, #3B2F8F);
+  border-color: var(--pur, #3B2F8F);
   color: #fff;
 }
 
@@ -216,7 +216,7 @@ body:has(#sidebar #a11y-trigger) .a11y-trigger:not(.a11y-side-btn) {
 .a11y-link {
   display: inline-block;
   margin-top: 8px;
-  color: var(--yel, #fbb817);
+  color: var(--pur, #3B2F8F);
   font-size: 13px;
   text-underline-offset: 3px;
 }
@@ -259,6 +259,14 @@ html.a11y-contrast {
   --tab: #fff;
   --ink: #000;
   --err: #f66;
+  --soft: #fff;
+  --field: #000;
+  --tint: #222;
+  --chip: #222;
+  --hi: #000;
+  --star: #ff0;
+  --on-bar: #fff;
+  --on-bar-mut: #fff;
   color-scheme: dark;
 }
 
@@ -303,9 +311,9 @@ div[vw] .vw-access-button,
   bottom: 72px !important;
 }
 
-/* Na Klyra o composer ocupa a base da tela: sobe ainda mais */
-body:has(.klyra-composer) div[vw] [vw-access-button],
-body:has(.klyra-composer) [vw-access-button] {
+/* No chat da comunidade a caixa de mensagem fica na base: o botão sobe para não cobrir o "Enviar" */
+body:has(#v-room:not([hidden])) div[vw] [vw-access-button],
+body:has(#v-room:not([hidden])) [vw-access-button] {
   bottom: 110px !important;
 }
 
@@ -325,8 +333,8 @@ body:has(.klyra-composer) [vw-access-button] {
     max-height: 50vh;
   }
 
-  body:has(.klyra-composer) div[vw] [vw-access-button],
-  body:has(.klyra-composer) [vw-access-button] {
+  body:has(#v-room:not([hidden])) div[vw] [vw-access-button],
+  body:has(#v-room:not([hidden])) [vw-access-button] {
     bottom: 120px !important;
   }
 }

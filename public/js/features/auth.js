@@ -1,6 +1,18 @@
 import { api } from '../lib/api.js';
 import { $ } from '../lib/dom.js';
 
+/** Quem abriu um link do leitor sem estar logado volta para ele depois de entrar (só caminhos do leitor). */
+function afterLoginUrl() {
+  try {
+    const next = sessionStorage.getItem('estudai:next');
+    sessionStorage.removeItem('estudai:next');
+    if (next && /^\/leitor\?[\w=&%.-]+$/.test(next)) return next;
+  } catch {
+    /* sessionStorage indisponível: segue para o feed */
+  }
+  return '/feed';
+}
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /* ---------- Interface do formulário ---------- */
@@ -137,7 +149,7 @@ async function submitLogin(event) {
       remember: $('li-rem').checked,
     });
     form.reset();
-    location.replace('/feed');
+    location.replace(afterLoginUrl());
   } catch (err) {
     if (err.code === 'EMAIL_NOT_VERIFIED') {
       showVerificationNotice(
@@ -243,7 +255,7 @@ export async function initAuth() {
   // Quem já está conectado vai direto para a plataforma
   try {
     await api.auth.me();
-    location.replace('/feed');
+    location.replace(afterLoginUrl());
   } catch {
     // sem sessão: permanece na tela de login
   }

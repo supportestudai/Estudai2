@@ -9,7 +9,8 @@ import { parse, parseId, schemas } from '../lib/validation.js';
 import { requireAuth } from '../middleware/auth.js';
 import { isConstraintError } from '../db/index.js';
 
-const CHAT_PAGE = 100;
+const CHAT_PAGE = 100; // máximo de mensagens por resposta
+const CHAT_OLDER_PAGE = 50; // quantas "mensagens anteriores" vêm por clique
 const CHAT_BUCKET = 'chat-attachments';
 
 const supabaseUrl = process.env.SUPABASE_URL;
@@ -122,16 +123,43 @@ export function communitiesRouter({ db, config }) {
       [communityId],
     );
 
-  const listMessages = (communityId) =>
-    db.all(
+  /**
+   * Mensagens do chat em ordem cronológica.
+   * - sem filtros: as últimas CHAT_PAGE;
+   * - since: só as mensagens a partir desse instante (o app manda o início do dia: "mensagens de hoje");
+   * - before: só as anteriores a esse id (botão "Ver mensagens anteriores").
+   * hasMore diz se ainda existe algo mais antigo que o primeiro item devolvido.
+   */
+  const listMessages = async (communityId, { since = null, before = null, limit = CHAT_PAGE } = {}) => {
+    const rows = await db.all(
       `SELECT * FROM (
        SELECT m.id, m.body, m.created_at, m.user_id, u.name AS author, m.attachment_url, m.attachment_type
          FROM community_messages m JOIN users u ON u.id = m.user_id
         WHERE m.community_id = $1
-        ORDER BY m.id DESC LIMIT ${CHAT_PAGE}
+          AND ($2::timestamptz IS NULL OR m.created_at >= $2::timestamptz)
+          AND ($3::int IS NULL OR m.id < $3::int)
+        ORDER BY m.id DESC LIMIT ${limit + 1}
      ) recent ORDER BY id ASC`,
-      [communityId],
+      [communityId, since, before],
     );
+    const overflow = rows.length > limit;
+    if (overflow) rows.shift();
+    let hasMore = overflow;
+    if (!hasMore) {
+      const older = await db.get(
+        `SELECT EXISTS (
+           SELECT 1 FROM community_messages
+            WHERE community_id = $1
+              AND ($2::int IS NOT NULL AND id < $2::int
+                   OR $2::int IS NULL AND $3::timestamptz IS NOT NULL AND created_at < $3::timestamptz)
+         ) AS found`,
+        [communityId, rows.length ? rows[0].id : null, since],
+      );
+      hasMore = Boolean(older?.found);
+    }
+    return { rows, hasMore };
+  };
+
   const messageById = (id, communityId) =>
     db.get(
       `SELECT m.id, m.body, m.created_at, m.user_id, u.name AS author, m.attachment_url, m.attachment_type
@@ -317,15 +345,33 @@ export function communitiesRouter({ db, config }) {
     res.json({ items });
   });
 
+  /** Lê ?since=<data ISO>, ?before=<id> e ?limit=<n> do chat. */
+  const messageFilters = (query) => {
+    let since = null;
+    if (query.since !== undefined) {
+      const date = typeof query.since === 'string' ? new Date(query.since) : null;
+      if (!date || Number.isNaN(date.getTime())) throw badRequest('Data inválida.');
+      since = date.toISOString();
+    }
+    let before = null;
+    let limit = CHAT_PAGE;
+    if (query.before !== undefined) {
+      before = parseId(query.before);
+      const asked = Number.parseInt(query.limit, 10);
+      limit = Number.isFinite(asked) ? Math.min(Math.max(asked, 1), CHAT_PAGE) : CHAT_OLDER_PAGE;
+    }
+    return { since, before, limit };
+  };
+
   router.get('/:id/messages', async (req, res) => {
     const id = parseId(req.params.id);
     const community = await loadAsMember(id, req.user.id);
-    const rows = await listMessages(id);
+    const { rows, hasMore } = await listMessages(id, messageFilters(req.query));
     await prefetchSignedUrls(rows.map((m) => m.attachment_url));
 
     const items = await Promise.all(rows.map((m) => toMessage(m, req.user.id, community.mine)));
 
-    res.json({ items });
+    res.json({ items, hasMore });
   });
   router.post('/:id/attachments/upload-url', chatLimiter, async (req, res) => {
     const id = parseId(req.params.id);

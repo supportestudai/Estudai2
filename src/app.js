@@ -15,8 +15,9 @@ import { healthRouter } from './routes/health.js';
 import { materialsRouter } from './routes/materials.js';
 import { profileRouter } from './routes/profile.js';
 import { notificationsRouter } from './routes/notifications.js';
-import { aiRouter } from './routes/ai.js';
+import { readerRouter } from './routes/reader.js';
 import { cronRouter } from './routes/cron.js';
+import { aiRouter } from './routes/ai.js';
 
 /** Monta a aplicação Express. Recebe config e banco já prontos (facilita testes). */
 export function createApp({ config, db, mailer }) {
@@ -116,13 +117,14 @@ export function createApp({ config, db, mailer }) {
   });
   app.use('/api/health', healthRouter(db));
   app.use('/api/auth', authRouter({ db, config, sessions, mailer }));
+  app.use('/api/ai', aiRouter({ db, config }));
   app.use('/api/admin', adminRouter({ db }));
   app.use('/api/materials', materialsRouter({ db, config }));
   app.use('/api/communities', communitiesRouter({ db, config }));
   app.use('/api/feedback', feedbackRouter({ db, config }));
   app.use('/api/profile', profileRouter({ db }));
   app.use('/api/notifications', notificationsRouter({ db }));
-  app.use('/api/ai', aiRouter({ db, config }));
+  app.use('/api/reader', readerRouter({ db, config }));
   app.use('/api/cron', cronRouter({ db }));
   app.use('/api', apiNotFound);
 

@@ -21,6 +21,12 @@ Erros seguem sempre o formato `{ "error": { "code", "message", "fields"? } }`.
 | POST | `/api/communities` | sim | `{name, description}`; criador entra como membro |
 | PUT / DELETE | `/api/communities/:id/membership` | sim | Entrar / sair (idempotentes) |
 | DELETE | `/api/communities/:id` | criador | Exclui comunidade |
+| GET | `/api/communities/:id/messages` | membro | Chat. Sem filtros: últimas 100. `?since=<data ISO>` só a partir daquele instante (o app manda o início do dia = "mensagens de hoje"); `?before=<id>&limit=<1-100, padrão 50>` as anteriores (botão "Ver mensagens anteriores"). Resposta: `{items, hasMore}` (`hasMore` = ainda há algo mais antigo) |
+| GET | `/api/reader/source?material=<id>` ou `?c=<comunidade>&m=<mensagem>` | sim | Leitor de PDF: título, `url` para o pdf.js (link assinado de 10 min), `downloadUrl`, `source` e `mySet` (código das marcações da pessoa, se houver). Anexo de chat exige ser membro |
+| POST | `/api/reader/sets` | sim | `{material}` ou `{c, m}` → `{code}` (201 se criou, 200 se já existia). 1 conjunto por pessoa e arquivo; o `code` vai no link `/leitor?marcacoes=<code>` |
+| GET | `/api/reader/sets/:code` | sim | `{set, source, annotations}`. Quem pode ver o PDF pode abrir o link |
+| POST | `/api/reader/sets/:code/annotations` | sim | `{page, kind: highlight\|underline\|pen\|comment, color?, note?, data}` → 201. `data`: `rects` `[x,y,w,h]` (marca-texto/sublinhado), `points` `[x,y]` + `width` (caneta), `x`,`y` (comentário); tudo entre 0 e 1 (proporção da página). Máx. 3000 por conjunto |
+| DELETE | `/api/reader/sets/:code/annotations/:id` | autor / dono do link / admin | Apaga uma marcação → 204 |
 | POST | `/api/feedback` | sim | `{rating (1-5), category, area, message (10-1000), allowContact?}` → 201. Máx. 5 envios / 10 min por usuário |
 | GET | `/api/feedback/mine` | sim | Feedbacks enviados pelo próprio usuário (20 mais recentes) |
 | GET | `/api/admin/stats` | admin | Dashboard: usuários (mês / ao vivo), comunidades, totais e listas recentes |

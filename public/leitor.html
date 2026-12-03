@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="js/lib/theme-init.js"></script>
+<meta name="robots" content="noindex, nofollow">
+<title>Leitor de PDF – Estudaí!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="icon" href="/favicon.ico?v=4" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png?v=4">
+<link rel="icon" type="image/png" sizes="512x512" href="/assets/img/favicon-512.png?v=4">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png?v=4">
+<meta name="theme-color" content="#3B2F8F">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/leitor.css">
+<link rel="stylesheet" href="css/confirm-dialog.css">
+<link rel="stylesheet" href="css/dark.css">
+<link rel="modulepreload" href="js/pages/leitor.js">
+<link rel="modulepreload" href="js/lib/api.js">
+</head>
+<body class="rd" data-tool="select">
+
+<header class="rd-head">
+  <a class="rd-back" id="rd-back" href="/plataforma" aria-label="Voltar">&larr; <span>Voltar</span></a>
+  <h1 class="rd-title" id="rd-title">Abrindo o PDF…</h1>
+  <label class="rd-pager" id="rd-pager" hidden>
+    <span>Pág.</span>
+    <input id="rd-page-input" type="number" min="1" value="1" inputmode="numeric" aria-label="Ir para a página">
+    <span>de <span id="rd-page-total">0</span></span>
+  </label>
+  <div class="rd-actions">
+    <button type="button" class="rd-btn rd-ghost" id="btn-download" disabled>Baixar</button>
+    <button type="button" class="rd-btn rd-primary" id="btn-share" disabled>Compartilhar link</button>
+  </div>
+</header>
+
+<div class="rd-tools" role="toolbar" aria-label="Ferramentas de marcação">
+  <div class="rd-tool-group">
+    <button type="button" class="rd-tool" data-tool="select" aria-pressed="true">Selecionar</button>
+    <button type="button" class="rd-tool" data-tool="highlight" aria-pressed="false">Marca-texto</button>
+    <button type="button" class="rd-tool" data-tool="underline" aria-pressed="false">Sublinhar</button>
+    <button type="button" class="rd-tool" data-tool="pen" aria-pressed="false">Caneta</button>
+    <button type="button" class="rd-tool" data-tool="comment" aria-pressed="false">Comentário</button>
+  </div>
+  <div class="rd-zoom">
+    <button type="button" class="rd-tool rd-icon" id="zoom-out" aria-label="Diminuir zoom">&minus;</button>
+    <button type="button" class="rd-tool rd-zoom-label" id="zoom-fit" aria-label="Ajustar à largura">100%</button>
+    <button type="button" class="rd-tool rd-icon" id="zoom-in" aria-label="Aumentar zoom">+</button>
+  </div>
+</div>
+<p class="rd-hint" id="rd-hint" role="status">Selecione um texto para copiar. Escolha uma ferramenta para marcar.</p>
+
+<div class="rd-body">
+  <main class="rd-scroll" id="conteudo" tabindex="-1">
+    <div class="rd-state" id="rd-state" role="status">
+      <p id="rd-state-text">Carregando o PDF…</p>
+      <div class="rd-bar" id="rd-bar" hidden><span id="rd-bar-fill"></span></div>
+    </div>
+    <div class="rd-wrap" id="rd-wrap"></div>
+  </main>
+  <aside class="rd-panel" id="rd-panel" aria-label="Marcações">
+    <div class="rd-panel-head">
+      <h2>Marcações (<span id="rd-count">0</span>)</h2>
+      <button type="button" class="rd-close" id="btn-panel-close" aria-label="Fechar lista">&times;</button>
+    </div>
+    <ul class="rd-list" id="rd-list"></ul>
+    <p class="rd-empty" id="rd-empty">Nenhuma marcação ainda.</p>
+    <button type="button" class="rd-btn rd-outline" id="btn-refresh">Atualizar marcações</button>
+  </aside>
+</div>
+
+<button type="button" class="rd-fab" id="btn-panel" hidden>Marcações (<span id="rd-fab-count">0</span>)</button>
+<div class="rd-selbar" id="rd-selbar" hidden>
+  <button type="button" class="rd-btn rd-primary" id="btn-mark">Marcar trecho</button>
+  <button type="button" class="rd-btn rd-ghost-dark" id="btn-mark-cancel">Cancelar</button>
+</div>
+<div class="rd-pop" id="rd-pop" role="dialog" aria-modal="false" hidden></div>
+<div class="rd-toast" id="rd-toast" role="status" hidden></div>
+
+<script type="module" src="js/lib/cookie-consent.js"></script>
+<script type="module" src="js/lib/accessibility.js"></script>
+<script type="module" src="js/lib/vlibras.js"></script>
+<script type="module" src="js/pages/leitor.js"></script>
+<script type="module" src="js/lib/theme.js"></script>
+</body>
+</html>

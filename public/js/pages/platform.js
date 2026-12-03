@@ -7,6 +7,7 @@ mePromise.catch(() => location.replace('/login'));
 
 import { $, debounce, escapeHtml, ICON_DOWNLOAD, ICON_USERS, initTabs } from '../lib/dom.js';
 import { initSidebar, setSidebarUser } from '../lib/sidebar.js';
+import '../lib/reader-link.js';
 
 // Supabase Client: usado SÓ no upload de anexos do chat.
 // Antes era baixado do esm.sh (site de terceiros) em toda visita à página, travando a abertura.
@@ -89,15 +90,19 @@ function renderMaterials() {
           const theme = [x.area, x.discipline].filter(Boolean).join(' · ');
           return (
             `<div class="card"><span class="tag">${escapeHtml(x.category)}</span>` +
-            `<span class="tag" style="background:var(--line);color:var(--fg);margin-left:6px">${escapeHtml(x.area || 'Outros')}</span>` +
+            `<span class="tag tag-area">${escapeHtml(x.area || 'Outros')}</span>` +
             `<h3>${escapeHtml(x.title)}</h3>` +
             `<small>${escapeHtml(theme)}<br>Enviado por ${escapeHtml(x.author)} · ${formatSize(x.fileSize)}</small>` +
             (x.description ? `<p class="d">${escapeHtml(x.description)}</p>` : '') +
-            `<div class="foot"><span>${ICON_DOWNLOAD} ${x.downloads} downloads</span><span class="acts">` +
+            `<div class="foot"><div class="foot-meta"><span>${ICON_DOWNLOAD} ${x.downloads} downloads</span>` +
             (x.canDelete || x.mine || state.me?.isAdmin
               ? `<button class="lnk" data-act="delete-material" data-id="${x.id}">Excluir</button>`
               : '') +
-            `<button class="btn p sm" data-act="download" data-id="${x.id}">Baixar</button></span></div></div>`
+            `</div><div class="acts">` +
+            (/\.pdf$/i.test(x.fileName || '')
+              ? `<a class="btn o sm" data-reader href="/leitor?material=${x.id}" target="_blank" rel="noopener">Visualizar</a>`
+              : '') +
+            `<button class="btn p sm" data-act="download" data-id="${x.id}">Baixar</button></div></div></div>`
           );
         })
         .join('')
@@ -216,6 +221,23 @@ async function loadCommunities() {
   }
 }
 
+/** Seletor de arquivo do "Publicar material": caixa tracejada (clique ou arraste), mostra nome e tamanho. */
+function initFilePicker() {
+  const picker = $('fp-material');
+  const input = $('nf');
+  const show = () => {
+    const file = input.files[0];
+    picker.classList.toggle('has-file', Boolean(file));
+    $('nf-name').textContent = file ? file.name : 'Escolha ou arraste o arquivo aqui';
+    $('nf-sub').textContent = file ? formatSize(file.size) : 'PDF, Word, PowerPoint ou texto · até 25 MB';
+    $('nf-action').textContent = file ? 'Trocar' : 'Escolher arquivo';
+  };
+  input.addEventListener('change', show);
+  $('f-material').addEventListener('reset', () => setTimeout(show, 0));
+  for (const type of ['dragenter', 'dragover']) picker.addEventListener(type, () => picker.classList.add('dragover'));
+  for (const type of ['dragleave', 'drop']) picker.addEventListener(type, () => picker.classList.remove('dragover'));
+}
+
 function renderCommunities() {
   const { communities } = state;
   $('gc').innerHTML = communities.length
@@ -223,16 +245,16 @@ function renderCommunities() {
         .map(
           (x) =>
             `<div class="card"><h3>${escapeHtml(x.name)}</h3><div class="mem">${ICON_USERS} ${x.members}${x.members === 1 ? ' membro' : ' membros'}</div>` +
-            `<p class="d">${escapeHtml(x.description)}</p><div class="foot"><span>` +
+            `<p class="d">${escapeHtml(x.description)}</p><div class="foot">` +
             (x.mine || state.me?.isAdmin
-              ? `<button class="lnk" data-act="delete-community" data-id="${x.id}">Excluir</button>`
+              ? `<div class="foot-meta"><span></span><button class="lnk" data-act="delete-community" data-id="${x.id}">Excluir</button></div>`
               : '') +
-            `</span><span class="acts">` +
+            `<div class="acts">` +
             (x.joined
               ? `<button class="btn p sm" data-act="open-room" data-id="${x.id}">Abrir chat</button>`
               : '') +
             `<button class="btn sm${x.joined ? ' on' : ''}" aria-pressed="${x.joined}" data-act="toggle-community" data-id="${x.id}">` +
-            `${x.joined ? 'Participando · Sair' : 'Participar'}</button></span></div></div>`,
+            `${x.joined ? 'Participando · Sair' : 'Participar'}</button></div></div></div>`,
         )
         .join('')
     : `<p class="empty">${
@@ -302,11 +324,28 @@ async function deleteCommunity(id) {
 const POLL_MS = 3000;
 const initials = (name) => (name.trim()[0] || '?').toUpperCase();
 
-function formatTime(iso) {
+const formatClock = (iso) =>
+  new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+/** Início do dia de hoje (no fuso de quem está usando): o chat abre só com as mensagens daqui para frente. */
+function startOfToday() {
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+}
+
+/** Título do dia no chat: Hoje, Ontem ou a data por extenso. */
+function dayLabel(iso) {
   const date = new Date(iso);
-  const time = date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-  if (date.toDateString() === new Date().toDateString()) return time;
-  return `${date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })} ${time}`;
+  const diff = Math.round((startOfToday() - new Date(date.getFullYear(), date.getMonth(), date.getDate())) / 86400000);
+  if (diff === 0) return 'Hoje';
+  if (diff === 1) return 'Ontem';
+  const text = date.toLocaleDateString('pt-BR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    ...(date.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }),
+  });
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 /** A URL define a tela: #comunidade-12 abre a sala; o resto mostra as abas. */
@@ -390,7 +429,17 @@ async function showRoom(id) {
     return closeRoom();
   }
 
-  state.room = { id, signature: '', timer: null, ticks: 0 };
+  state.room = {
+    id,
+    signature: '',
+    timer: null,
+    ticks: 0,
+    dayStart: startOfToday().toISOString(), // só as mensagens de hoje abrem de cara
+    today: [],
+    older: [], // mensagens anteriores que a pessoa pediu para ver
+    hasOlder: false,
+    loadingOlder: false,
+  };
   $('v-main').hidden = true;
   $('page-head').hidden = true;
   $('v-room').hidden = false;
@@ -419,12 +468,14 @@ async function refreshRoom(first) {
   room.refreshing = true;
   try {
     const wantMembers = first || room.ticks++ % 3 === 0;
-    const [messages, members] = await Promise.all([
-      api.communities.messages(room.id),
+    const [page, members] = await Promise.all([
+      api.communities.messages(room.id, { since: room.dayStart }),
       wantMembers ? api.communities.members(room.id) : null,
     ]);
     if (state.room !== room) return; // trocou de tela enquanto carregava
-    renderMessages(messages, first);
+    room.today = page.items;
+    if (!room.older.length) room.hasOlder = page.hasMore;
+    renderMessages(first);
     if (members) renderMembers(members);
   } catch (err) {
     if (err instanceof ApiError && (err.status === 403 || err.status === 404)) {
@@ -437,47 +488,89 @@ async function refreshRoom(first) {
   }
 }
 
-function renderMessages(messages, forceScroll) {
+function attachmentHtml(m, roomId) {
+  if (!m.attachmentUrl) return '';
+  const url = escapeHtml(m.attachmentUrl);
+  if (m.attachmentType?.startsWith('image/')) {
+    return `<div class="att"><a href="${url}" target="_blank" rel="noopener"><img src="${url}" alt="Anexo" loading="lazy"></a></div>`;
+  }
+  const reader =
+    m.attachmentType === 'application/pdf'
+      ? `<a class="btn p sm" data-reader href="/leitor?c=${roomId}&m=${m.id}" target="_blank" rel="noopener">Abrir</a>`
+      : '';
+  return `<div class="att-actions">${reader}<a class="btn o sm" href="${url}" target="_blank" rel="noopener">Baixar</a></div>`;
+}
+
+/**
+ * Desenha o chat: [Ver mensagens anteriores] + dias (Hoje, Ontem...) + mensagens.
+ * forceScroll: vai para o fim. keepScroll: depois de carregar anteriores, mantém a leitura no mesmo ponto.
+ */
+function renderMessages(forceScroll, keepScroll = false) {
   const room = state.room;
-  const signature = messages.map((m) => m.id).join(',');
+  const messages = room.older.concat(room.today);
+  const signature = `${messages.map((m) => m.id).join(',')}|${room.hasOlder}|${room.loadingOlder}`;
   if (signature === room.signature) return;
   room.signature = signature;
 
   const box = $('room-msgs');
   const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+  const before = { height: box.scrollHeight, top: box.scrollTop };
 
-  box.innerHTML = messages.length
-    ? messages
-        .map((m) => {
-          // Lógica para renderizar o arquivo caso exista na mensagem
-          let attachmentHtml = '';
-          if (m.attachmentUrl) {
-            // Se for imagem, mostra a imagem
-            if (m.attachmentType && m.attachmentType.startsWith('image/')) {
-              attachmentHtml = `<div style="margin-top:8px;"><a href="${m.attachmentUrl}" target="_blank"><img src="${m.attachmentUrl}" alt="Anexo" style="max-width:100%;max-height:200px;border-radius:8px;"></a></div>`;
-            } else {
-              // Se for PDF/Doc, mostra um botão/card para baixar
-              attachmentHtml = `<div style="margin-top:8px;"><a href="${m.attachmentUrl}" target="_blank" class="btn o sm" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none;">📄 Baixar Anexo</a></div>`;
-            }
-          }
+  const olderButton = room.hasOlder
+    ? `<button type="button" class="older-btn" data-act="load-older"${room.loadingOlder ? ' disabled' : ''}>${
+        room.loadingOlder ? 'Carregando…' : 'Ver mensagens anteriores'
+      }</button>`
+    : '';
 
-          return (
-            `<div class="bubble${m.mine ? ' me' : ''}">` +
-            `<div class="who"><b>${m.mine ? 'Você' : escapeHtml(m.author.name)}</b>` +
-            `<time datetime="${m.createdAt}">${formatTime(m.createdAt)}</time>` +
-            (m.canDelete
-              ? `<button class="lnk" data-act="delete-message" data-id="${m.id}">Excluir</button>`
-              : '') +
-            `</div>` +
-            `<p class="txt">${escapeHtml(m.body)}</p>` +
-            attachmentHtml +
-            `</div>`
-          );
-        })
-        .join('')
-    : '<p class="empty">Ninguém escreveu ainda. Comece a conversa!</p>';
+  let html = olderButton;
+  let currentDay = '';
+  for (const m of messages) {
+    const day = new Date(m.createdAt).toDateString();
+    if (day !== currentDay) {
+      currentDay = day;
+      html += `<div class="day-sep"><span>${dayLabel(m.createdAt)}</span></div>`;
+    }
+    html +=
+      `<div class="bubble${m.mine ? ' me' : ''}">` +
+      `<div class="who"><b>${m.mine ? 'Você' : escapeHtml(m.author.name)}</b>` +
+      `<time datetime="${m.createdAt}">${formatClock(m.createdAt)}</time>` +
+      (m.canDelete ? `<button class="lnk" data-act="delete-message" data-id="${m.id}">Excluir</button>` : '') +
+      `</div>` +
+      `<p class="txt">${escapeHtml(m.body)}</p>` +
+      attachmentHtml(m, room.id) +
+      `</div>`;
+  }
+  if (!room.today.length) {
+    html += messages.length
+      ? '<div class="day-sep"><span>Hoje</span></div><p class="empty">Ninguém escreveu hoje. Comece a conversa!</p>'
+      : room.hasOlder
+        ? '<p class="empty">Ninguém escreveu hoje. Comece a conversa!</p>'
+        : '<p class="empty">Ninguém escreveu ainda. Comece a conversa!</p>';
+  }
+  box.innerHTML = html;
 
-  if (forceScroll || nearBottom) box.scrollTop = box.scrollHeight;
+  if (keepScroll) box.scrollTop = before.top + (box.scrollHeight - before.height);
+  else if (forceScroll || nearBottom) box.scrollTop = box.scrollHeight;
+}
+
+/** Botão "Ver mensagens anteriores": busca mais 50 mensagens antes da mais antiga que está na tela. */
+async function loadOlder() {
+  const room = state.room;
+  if (!room || room.loadingOlder || !room.hasOlder) return;
+  const oldest = room.older.concat(room.today)[0];
+  room.loadingOlder = true;
+  renderMessages(false, true);
+  try {
+    const page = await api.communities.messages(room.id, { before: oldest ? oldest.id : 2147483647 });
+    if (state.room !== room) return;
+    room.older = page.items.concat(room.older);
+    room.hasOlder = page.hasMore;
+  } catch (err) {
+    handleError(err, 'Não foi possível carregar as mensagens anteriores.');
+  } finally {
+    room.loadingOlder = false;
+    if (state.room === room) renderMessages(false, true);
+  }
 }
 
 function renderMembers(members) {
@@ -671,6 +764,7 @@ async function deleteMessage(messageId) {
   if (!room || !confirm('Excluir esta mensagem?')) return;
   try {
     await api.communities.removeMessage(room.id, messageId);
+    room.older = room.older.filter((m) => m.id !== messageId);
     room.signature = '';
     await refreshRoom(false);
   } catch (err) {
@@ -717,6 +811,7 @@ function bindEvents() {
   });
 
   $('f-material').addEventListener('submit', addMaterial);
+  initFilePicker();
   $('f-community').addEventListener('submit', addCommunity);
 
   const actions = {
@@ -733,6 +828,7 @@ function bindEvents() {
     'delete-community': deleteCommunity,
     'open-room': openRoom,
     'delete-message': deleteMessage,
+    'load-older': loadOlder,
   };
   document.addEventListener('click', (event) => {
     const action = event.target.closest('[data-action]')?.dataset.action;

@@ -1,4 +1,4 @@
-﻿import { Router } from 'express';
+import { Router } from 'express';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import {
   beginMessageRequest,
@@ -21,7 +21,7 @@ import {
   deleteConversation,
   KLYRA_LIMITS,
 } from '../services/ai/klyra.js';
-import { GEMINI_DEFAULT_MODEL } from '../services/ai/provider.js';
+import { GEMINI_DEFAULT_MODEL, hasAnyProvider } from '../services/ai/provider.js';
 import { extractFileText, extractMaterialText } from '../services/ai/extract.js';
 
 const PENDING_DOCUMENT_TTL_MINUTES = 15;
@@ -172,7 +172,7 @@ export function aiRouter({ db, config }) {
       });
     }
 
-    if (!config.geminiApiKey) {
+    if (!hasAnyProvider(config) && !config.geminiApiKey) {
       return res.status(503).json({
         error: {
           code: 'AI_NOT_CONFIGURED',
@@ -265,6 +265,7 @@ export function aiRouter({ db, config }) {
         model: config.geminiModel || GEMINI_DEFAULT_MODEL,
         requestId,
         existingUserMessageId: requestState.action === 'retry' ? requestState.userMessageId : undefined,
+        config,
       });
 
       const response = {

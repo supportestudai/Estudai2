@@ -1,0 +1,139 @@
+/* Modo escuro do Estudaí!: as cores originais do site, ligadas pelo botão de lua/sol (html[data-theme="dark"]).
+   O modo claro é o padrão e não depende deste arquivo. O alto contraste (html.a11y-contrast) continua mandando. */
+html[data-theme="dark"]:not(.a11y-contrast) {
+  --bg: #0a1230;
+  --bar: #0d1838;
+  --fg: #f1f3fa;
+  --mut: #a9b3d1;
+  --card: #111c42;
+  --panel: #0e1838;
+  --line: #26356a;
+  --yel: #fbb817;
+  --pur: #8479dc;
+  --pur2: #4b41a6;
+  --tab: #f3f1ea;
+  --ink: #10224f;
+  --err: #ff8a8a;
+  --soft: #dfe3f2;
+  --field: #0d1838;
+  --tint: rgba(132, 121, 220, .15);
+  --hi: #4b41a6;
+  --star: #fbb817;
+  --on-bar: #f1f3fa;
+  --on-bar-mut: #a9b3d1;
+  --rd-bg: #0a1230;
+  --chip: #26356a;
+  color-scheme: dark;
+}
+
+/* ===== Regras que o tema claro trocou por cores fixas: aqui voltam as originais ===== */
+
+/* ---- base.css ---- */
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .top{border-bottom:1px solid var(--line)}
+:where(html[data-theme="dark"]:not(.a11y-contrast)) nav a:hover,
+:where(html[data-theme="dark"]:not(.a11y-contrast)) nav a:focus-visible{color:#fff}
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .tab{color:#fff}
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .x:hover{color:#fff}
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .attach-btn:hover{color:#fff}
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .attach-menu{box-shadow:0 4px 12px rgba(0,0,0,0.4)}
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .attach-menu button:hover{background:rgba(132, 121, 220, 0.15);color:var(--yel)}
+
+/* ---- home.css ---- */
+:where(html[data-theme="dark"]:not(.a11y-contrast)) nav a:hover,
+:where(html[data-theme="dark"]:not(.a11y-contrast)) nav a:focus-visible{color:#fff}
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .btn.o{color:#fff;border:2px solid var(--line)}
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .eye:hover{color:#fff}
+
+/* ---- platform.css ---- */
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .btn.o{color:#fff;border:2px solid var(--line)}
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .modal{background:rgba(5,10,30,.65)}
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .modal form{background:var(--bar)}
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .bubble.me{border-color:var(--pur2)}
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .bubble .who b{color:var(--yel)}
+
+/* ---- feed.css ---- */
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .sidebar{border-right:1px solid var(--line)}
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .side-nav a:hover,
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .side-nav button:hover,
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .side-nav a.active{background:rgba(132,121,220,.15)}
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .side-foot{border-top:1px solid var(--line)}
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .side-user .av{background:var(--pur2);color:#fff}
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .topbar{border-bottom:1px solid var(--line)}
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .topbar .search input{background:var(--bg)}
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .icon-btn:hover{color:#fff}
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .qcard .n{color:var(--yel)}
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .notif-panel{box-shadow:0 12px 40px rgba(0,0,0,.4)}
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .sidebar-backdrop{background:rgba(5,10,30,.55)}
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .library-file-icon,
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .download-card-icon{background:rgba(132,121,220,.16);color:var(--yel)}
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .community-symbol{background:rgba(132,121,220,.16);color:var(--yel)}
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .view-empty-icon{color:var(--yel)}
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .notif-modal{background:rgba(5,10,30,.55)}
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .notif-modal-card{box-shadow:0 16px 40px rgba(0,0,0,.45)}
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .notif-modal-list li::before{color:var(--yel,#fbb817)}
+@media (max-width: 900px){
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .side-foot{border-top:1px solid var(--line)}
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .side-foot [data-logout]{border:1px solid var(--line);background:rgba(132, 121, 220, .12);color:var(--fg)}
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .side-foot [data-logout]:hover,
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .side-foot [data-logout]:active{background:rgba(255, 138, 138, .15);border-color:var(--err);color:var(--err)}
+}
+
+/* ---- feedback.css ---- */
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .rate-text.set{color:var(--yel)}
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .count.warn{color:var(--yel)}
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .fb-side b{color:#fff}
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .admin-note a{color:var(--yel,#f5b400)}
+
+/* ---- password.css ---- */
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .auth-card .eye:hover{color:#fff}
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .auth-card .alt a{color:var(--yel)}
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .ok-box{background:rgba(61,220,132,.1);border:1px solid rgba(61,220,132,.35);color:#b8f5d0}
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .warn-box{background:rgba(255,138,138,.1)}
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .reqs li.ok{color:#b8f5d0}
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .reqs li.ok::before{color:#3ddc84}
+
+/* ---- admin.css ---- */
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .tab{color:#fff}
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .stat-value{color:#fff}
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .happiness-score strong{color:var(--yel)}
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .bar-track{background:#0a122c}
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .ann-del{color:#ff9b9b;background:rgba(255,100,120,.10);border:1px solid rgba(255,138,138,.35)}
+
+/* ---- cookies.css ---- */
+html[data-theme="dark"]:not(.a11y-contrast) .ck-banner{box-shadow:0 12px 40px rgba(0,0,0,.5)}
+html[data-theme="dark"]:not(.a11y-contrast) .ck-banner a{color:var(--yel,#fbb817)}
+html[data-theme="dark"]:not(.a11y-contrast) .ck-btn{color:#fff}
+html[data-theme="dark"]:not(.a11y-contrast) .ck-more:hover,
+html[data-theme="dark"]:not(.a11y-contrast) .ck-more:focus-visible{color:#fff}
+html[data-theme="dark"]:not(.a11y-contrast) .ck-cat{background:var(--bar,#0d1838)}
+html[data-theme="dark"]:not(.a11y-contrast) .ck-always{color:var(--yel,#fbb817)}
+html[data-theme="dark"]:not(.a11y-contrast) .ck-link:hover,
+html[data-theme="dark"]:not(.a11y-contrast) .ck-link:focus-visible{color:#fff}
+html[data-theme="dark"]:not(.a11y-contrast) .policy a{color:var(--yel,#fbb817)}
+html[data-theme="dark"]:not(.a11y-contrast) .policy code{background:var(--bar,#0d1838)}
+
+/* ---- confirm-dialog.css ---- */
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .ed-confirm-overlay{background:rgba(3, 8, 27, .76)}
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .ed-confirm-dialog{background:linear-gradient(145deg, var(--card, #111c42), var(--bar, #0d1838));box-shadow:0 24px 80px rgba(0, 0, 0, .42)}
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .ed-confirm-icon{border:1px solid rgba(255, 138, 138, .35);color:#ff9b9b;background:rgba(255, 100, 120, .12)}
+
+/* ---- accessibility.css ---- */
+html[data-theme="dark"]:not(.a11y-contrast) .side-foot .a11y-side-btn:hover,
+html[data-theme="dark"]:not(.a11y-contrast) .side-foot .a11y-side-btn:focus-visible,
+html[data-theme="dark"]:not(.a11y-contrast) .a11y-side-btn:hover,
+html[data-theme="dark"]:not(.a11y-contrast) .a11y-side-btn:focus-visible{background:rgba(132, 121, 220, 0.15)}
+html[data-theme="dark"]:not(.a11y-contrast) .a11y-trigger{box-shadow:0 4px 16px rgba(0, 0, 0, 0.35)}
+html[data-theme="dark"]:not(.a11y-contrast) .a11y-panel{box-shadow:0 8px 32px rgba(0, 0, 0, 0.5)}
+html[data-theme="dark"]:not(.a11y-contrast) .a11y-panel .a11y-close:hover,
+html[data-theme="dark"]:not(.a11y-contrast) .a11y-panel .a11y-close:focus-visible{color:#fff;background:rgba(255, 255, 255, 0.08)}
+html[data-theme="dark"]:not(.a11y-contrast) .a11y-btn:hover,
+html[data-theme="dark"]:not(.a11y-contrast) .a11y-btn:focus-visible{background:rgba(132, 121, 220, 0.15)}
+html[data-theme="dark"]:not(.a11y-contrast) .a11y-link{color:var(--yel, #fbb817)}
+
+/* ===== Leitor de PDF (a página do documento continua branca) ===== */
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .rd-page { box-shadow: 0 2px 14px rgba(0, 0, 0, .55); }
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .rd-tool[aria-pressed="true"] { border-color: var(--yel); color: var(--yel); }
+html[data-theme="dark"]:not(.a11y-contrast) .ck-btn.ck-primary { color: var(--ink); }
+/* nome e hora na própria bolha do chat (o tema claro separou esta regra em duas) */
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .bubble.me .who,
+:where(html[data-theme="dark"]:not(.a11y-contrast)) .bubble.me .who b { color: #e6e2ff; }

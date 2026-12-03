@@ -1,0 +1,2 @@
+pdf.js 4.10.38 (build legacy) - Mozilla, licenca Apache-2.0 (veja LICENSE).
+Usado pelo leitor de PDF em /leitor.

@@ -2,6 +2,7 @@ import { ApiError, api } from '../lib/api.js';
 import { $, debounce, escapeHtml } from '../lib/dom.js';
 import { lockScroll, unlockScroll } from '../lib/scroll-lock.js';
 import { initSidebar, setSidebarUser } from '../lib/sidebar.js';
+import '../lib/reader-link.js';
 
 const state = {
   me: null,
@@ -166,7 +167,7 @@ function renderFeed() {
           </div>
           <div class="view-meta">Enviado por ${escapeHtml(m.author || 'Usuário')}</div>
         </div>
-        <button class="btn p sm" data-act="download" data-id="${m.id}">Baixar novamente</button>
+        ${/\.pdf$/i.test(m.fileName || '') ? `<a class="btn o sm" data-reader href="/leitor?material=${m.id}" target="_blank" rel="noopener">Visualizar</a>` : ''}<button class="btn p sm" data-act="download" data-id="${m.id}">Baixar novamente</button>
       </article>
     `,
       )
@@ -200,7 +201,7 @@ function renderFeed() {
         ${m.description ? `<p class="library-description">${escapeHtml(m.description)}</p>` : ''}
         <div class="library-actions">
           <span class="view-meta">${m.downloads || 0} downloads</span>
-          <button class="btn p sm" data-act="download" data-id="${m.id}">Baixar</button>
+          ${/\.pdf$/i.test(m.fileName || '') ? `<a class="btn o sm" data-reader href="/leitor?material=${m.id}" target="_blank" rel="noopener">Visualizar</a>` : ''}<button class="btn p sm" data-act="download" data-id="${m.id}">Baixar</button>
           ${m.mine ? `<button class="lnk" data-act="delete" data-id="${m.id}">Excluir</button>` : ''}
         </div>
       </div>
@@ -626,7 +627,7 @@ document.addEventListener('click', (e) => {
     e.preventDefault();
     const key = nav.dataset.nav;
 
-    // Páginas de verdade (materiais, perfil, Klyra...): navega normalmente.
+    // Páginas de verdade (materiais, perfil...): navega normalmente.
     if (!IN_PAGE_VIEWS.has(key)) {
       location.href = nav.getAttribute('href');
       return;

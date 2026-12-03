@@ -106,3 +106,86 @@ describe('chat e participantes da comunidade', () => {
     assert.equal(n, 0);
   });
 });
+
+describe('chat: mensagens de hoje e botão "Ver mensagens anteriores"', () => {
+  let srv, owner, outsider, room, ownerId;
+  const DAY = 24 * 60 * 60 * 1000;
+  const startOfToday = new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00.000Z');
+  const base = () => `/api/communities/${room.id}/messages`;
+  const insert = (body, at) =>
+    srv.db.run(
+      'INSERT INTO community_messages (community_id, user_id, body, created_at) VALUES ($1, $2, $3, $4)',
+      [room.id, ownerId, body, at],
+    );
+
+  before(async () => {
+    srv = await startTestServer();
+    owner = await signedInClient(srv);
+    outsider = await signedInClient(srv);
+    room = (await owner.client.post('/api/communities', { name: 'Sala do histórico', description: 'Chat.' })).data
+      .item;
+    ownerId = (await srv.db.get('SELECT id FROM users WHERE email = $1', [owner.creds.email])).id;
+    // 3 mensagens de dias passados e 2 de hoje (sempre depois do início do dia)
+    await insert('antiga 1', new Date(startOfToday.getTime() - 6 * DAY));
+    await insert('antiga 2', new Date(startOfToday.getTime() - 5 * DAY));
+    await insert('de ontem', new Date(startOfToday.getTime() - 1 * DAY + 1000));
+    await insert('hoje 1', new Date(startOfToday.getTime() + 1000));
+    await insert('hoje 2', new Date(startOfToday.getTime() + 2000));
+  });
+  after(() => srv.close());
+
+  it('sem filtros continua devolvendo as últimas mensagens e diz se há mais antigas', async () => {
+    const { items, hasMore } = (await owner.client.get(base())).data;
+    assert.deepEqual(
+      items.map((m) => m.body),
+      ['antiga 1', 'antiga 2', 'de ontem', 'hoje 1', 'hoje 2'],
+    );
+    assert.equal(hasMore, false);
+  });
+
+  it('?since devolve só as mensagens de hoje e avisa que existem anteriores', async () => {
+    const { items, hasMore } = (await owner.client.get(`${base()}?since=${startOfToday.toISOString()}`)).data;
+    assert.deepEqual(
+      items.map((m) => m.body),
+      ['hoje 1', 'hoje 2'],
+    );
+    assert.equal(hasMore, true);
+  });
+
+  it('?before carrega as anteriores, em ordem, até acabar', async () => {
+    const today = (await owner.client.get(`${base()}?since=${startOfToday.toISOString()}`)).data.items;
+    const first = await owner.client.get(`${base()}?before=${today[0].id}&limit=2`);
+    assert.deepEqual(
+      first.data.items.map((m) => m.body),
+      ['antiga 2', 'de ontem'],
+    );
+    assert.equal(first.data.hasMore, true);
+    const second = await owner.client.get(`${base()}?before=${first.data.items[0].id}`);
+    assert.deepEqual(
+      second.data.items.map((m) => m.body),
+      ['antiga 1'],
+    );
+    assert.equal(second.data.hasMore, false);
+  });
+
+  it('hoje sem mensagens: lista vazia, mas com o botão de anteriores disponível', async () => {
+    const tomorrow = new Date(startOfToday.getTime() + DAY).toISOString();
+    const { items, hasMore } = (await owner.client.get(`${base()}?since=${tomorrow}`)).data;
+    assert.deepEqual(items, []);
+    assert.equal(hasMore, true);
+  });
+
+  it('filtros inválidos dão 400 e quem não participa continua com 403', async () => {
+    assert.equal((await owner.client.get(`${base()}?since=ontem`)).status, 400);
+    assert.equal((await owner.client.get(`${base()}?before=abc`)).status, 400);
+    assert.equal((await outsider.client.get(`${base()}?since=${startOfToday.toISOString()}`)).status, 403);
+  });
+
+  it('se hoje passar de 100 mensagens, mostra as 100 mais recentes e o botão continua', async () => {
+    for (let i = 1; i <= 101; i++) await insert(`extra ${i}`, new Date(startOfToday.getTime() + 10_000 + i));
+    const { items, hasMore } = (await owner.client.get(`${base()}?since=${startOfToday.toISOString()}`)).data;
+    assert.equal(items.length, 100);
+    assert.equal(items.at(-1).body, 'extra 101');
+    assert.equal(hasMore, true);
+  });
+});

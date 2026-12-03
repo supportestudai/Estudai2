@@ -106,7 +106,7 @@ export const api = {
     get: (id) => request('GET', `/api/communities/${id}`).then((r) => r.item),
     create: (data) => request('POST', '/api/communities', { json: data }).then((r) => r.item),
     members: (id) => request('GET', `/api/communities/${id}/members`).then((r) => r.items),
-    messages: (id) => request('GET', `/api/communities/${id}/messages`).then((r) => r.items),
+    messages: (id, params) => request('GET', `/api/communities/${id}/messages${query(params)}`),
     send: (id, body) =>
       request('POST', `/api/communities/${id}/messages`, {
         json: { body },
@@ -155,6 +155,15 @@ export const api = {
   feedback: {
     send: (data) => request('POST', '/api/feedback', { json: data }).then((r) => r.item),
     mine: () => request('GET', '/api/feedback/mine').then((r) => r.items),
+  },
+  reader: {
+    source: (ref) => request('GET', `/api/reader/source${query(ref)}`),
+    createSet: (ref) => request('POST', '/api/reader/sets', { json: ref }).then((r) => r.code),
+    getSet: (code) => request('GET', `/api/reader/sets/${encodeURIComponent(code)}`),
+    addAnnotation: (code, data) =>
+      request('POST', `/api/reader/sets/${encodeURIComponent(code)}/annotations`, { json: data }).then((r) => r.item),
+    removeAnnotation: (code, id) =>
+      request('DELETE', `/api/reader/sets/${encodeURIComponent(code)}/annotations/${id}`),
   },
   admin: {
     stats: () => request('GET', '/api/admin/stats'),

@@ -1,9 +1,11 @@
 /* Estudaí! — estilos compartilhados (tokens, layout, componentes). */
 :root{
-  --bg:#0a1230;--bar:#0d1838;--fg:#f1f3fa;--mut:#a9b3d1;
-  --card:#111c42;--panel:#0e1838;--line:#26356a;
-  --yel:#fbb817;--pur:#8479dc;--pur2:#4b41a6;--tab:#f3f1ea;--ink:#10224f;--err:#ff8a8a;
-  color-scheme:dark;box-sizing:border-box;
+  --bg:#F6F5FB;--bar:#3B2F8F;--fg:#1F1B3A;--mut:#5B5680;
+  --card:#FFFFFF;--panel:#FFFFFF;--line:#D9D6EC;
+  --yel:#F5C542;--pur:#3B2F8F;--pur2:#3B2F8F;--tab:#FFFFFF;--ink:#1F1B3A;--err:#C0392B;
+  --soft:#4A4570;--field:#FFFFFF;--tint:#EDEBF8;--hi:#FFF3C2;--star:#E0A100;--chip:#D9D6EC;
+  --on-bar:#FFFFFF;--on-bar-mut:#D9D6F5;
+  color-scheme:light;box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:400 17px/1.6 Nunito,system-ui,sans-serif}
@@ -11,16 +13,19 @@ h1,h2,h3,.logo{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.1;margin:0}
 a{color:inherit}
 [hidden]{display:none!important}
 .w{max-width:1040px;margin:0 auto;padding:0 20px}
-.top{background:var(--bar);border-bottom:1px solid var(--line)}
+.top{background:var(--bar);color:var(--on-bar)}
+:is(html:where(:not([data-theme="dark"]))) .top nav a:not(.btn){color:var(--on-bar-mut)}
+:is(html:where(:not([data-theme="dark"]))) .top nav a:not(.btn):hover,:is(html:where(:not([data-theme="dark"]))) .top nav a:not(.btn):focus-visible,:is(html:where(:not([data-theme="dark"]))) .top nav a[aria-current=page]{color:#fff}
+:is(html:where(:not([data-theme="dark"]))) .top .btn.o{color:#fff;border-color:rgba(255,255,255,.65)}
 header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;gap:12px;flex-wrap:wrap;max-width:1040px;margin:0 auto}
 .logo{font-size:30px;font-weight:800;color:#fff;text-decoration:none}
 .logo b{color:var(--yel)}
-nav a:hover,nav a:focus-visible{color:#fff}
+nav a:hover,nav a:focus-visible{color:var(--pur)}
 .btn{display:inline-flex;align-items:center;justify-content:center;background:var(--yel);color:var(--ink);font:700 16px/1.2 Nunito,sans-serif;padding:12px 26px;border-radius:999px;text-decoration:none;border:0;cursor:pointer;text-align:center;vertical-align:middle;box-sizing:border-box}
 .btn.p{background:var(--pur2);color:#fff}
 :focus-visible{outline:3px solid var(--pur);outline-offset:2px}
 .tabs{display:flex;margin-top:28px}
-.tab{padding:11px 36px;border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;background:transparent;color:#fff;font:700 16px Nunito,sans-serif;cursor:pointer}
+.tab{padding:11px 36px;border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;background:transparent;color:var(--fg);font:700 16px Nunito,sans-serif;cursor:pointer}
 .tab[aria-selected=true]{background:var(--tab);color:var(--ink);border-color:var(--tab)}
 .bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .field{position:relative;flex:1;min-width:180px}
@@ -35,7 +40,7 @@ nav a:hover,nav a:focus-visible{color:#fff}
 .modal.s{display:flex}
 .modal h3{text-align:center;font-size:30px;font-weight:800}
 .x{position:absolute;top:14px;right:16px;background:none;border:0;color:var(--mut);font-size:28px;line-height:1;cursor:pointer}
-.x:hover{color:#fff}
+.x:hover{color:var(--fg)}
 .err:empty{display:none}
 /* Correção da seta preta (marcador padrão do HTML) */
 summary {
@@ -61,7 +66,7 @@ summary::-webkit-details-marker {
   transition: 0.2s; 
   flex-shrink: 0;
 }
-.attach-btn:hover { color: #fff; border-color: var(--pur); background: var(--card); }
+.attach-btn:hover { color: var(--pur); border-color: var(--pur); background: var(--card); }
 .attach-btn:disabled { opacity: 0.5; cursor: wait; }
 .attach-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -74,7 +79,7 @@ summary::-webkit-details-marker {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  box-shadow: 0 4px 16px rgba(31,27,58,0.18);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -94,8 +99,8 @@ summary::-webkit-details-marker {
   gap: 10px;
 }
 .attach-menu button:hover {
-  background: rgba(132, 121, 220, 0.15);
-  color: var(--yel);
+  background: var(--tint);
+  color: var(--pur);
 }
 .attach-menu svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -148,3 +153,15 @@ summary::-webkit-details-marker {
 
 /* Página de trás parada enquanto um modal está aberto */
 body.scroll-locked{overflow:hidden}
+
+/* ===== Botão de modo escuro / claro (lua e sol) ===== */
+.theme-toggle{display:inline-grid;place-items:center;flex:none;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--mut);cursor:pointer}
+.theme-toggle:hover,.theme-toggle:focus-visible{color:var(--pur);border-color:var(--pur)}
+.theme-toggle svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.theme-toggle .i-sun{display:none}
+html[data-theme="dark"] .theme-toggle .i-sun{display:block}
+html[data-theme="dark"] .theme-toggle .i-moon{display:none}
+.top .theme-toggle,.rd-actions .theme-toggle{width:40px;height:40px;min-width:40px;min-height:40px;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.45);color:#fff}
+.top .theme-toggle:hover,.top .theme-toggle:focus-visible,.rd-actions .theme-toggle:hover,.rd-actions .theme-toggle:focus-visible{background:rgba(255,255,255,.26);border-color:#fff;color:#fff}
+.top nav .theme-toggle{margin-left:4px;vertical-align:middle}
+

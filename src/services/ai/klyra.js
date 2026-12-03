@@ -2,7 +2,7 @@
  * Lógica da Klyra IA — tutora de estudos do Estudaí.
  */
 
-import { chatWithGemini, GEMINI_DEFAULT_MODEL } from './provider.js';
+import { chatWithProviderBank, GEMINI_DEFAULT_MODEL } from './provider.js';
 import { selectRelevantDocumentContext } from './document-context.js';
 import { allocateContextBudget } from './context-budget.js';
 import { reserveGroqCapacity, settleGroqReservation, markGroqReservationUncertain } from './groq-limits.js';
@@ -26,7 +26,9 @@ Regras:
 const MAX_MESSAGE_LENGTH = 2000;
 const MAX_HISTORY_MESSAGES = 8;
 const MAX_HISTORY_CHARS = 6000;
-const DAILY_MESSAGE_LIMIT = 40;
+const DAILY_MESSAGE_LIMIT = 30;
+/** Teto aproximado de tokens de saída por usuário/dia. */
+const DAILY_TOKEN_BUDGET = 60000;
 
 async function countTodayMessages(db, userId) {
   const { n } = await db.get(
@@ -97,6 +99,7 @@ export async function sendMessage(
     attachmentText,
     requestId,
     existingUserMessageId,
+    config,
   },
 ) {
   const trimmed = (content || '').trim();
@@ -256,18 +259,19 @@ export async function sendMessage(
   ];
 
   let aiText;
-  const selectedModel = model || GEMINI_DEFAULT_MODEL;
+  // Reserva de capacidade global (compartilhada entre provedores do banco).
+  const quotaModel = 'klyra-bank';
   const reservation = await reserveGroqCapacity(db, {
-    model: selectedModel,
+    model: quotaModel,
     estimatedInputTokens: contextBudget.estimatedInputTokens,
     preferredOutputTokens: 2048,
   });
 
   let result;
   try {
-    result = await chatWithGemini({
-      apiKey,
-      model: selectedModel,
+    // Usa o banco de APIs: Grok principal + reservas. Failover silencioso.
+    result = await chatWithProviderBank({
+      config: config || { geminiApiKey: apiKey, geminiModel: model },
       messages: messagesForAi,
       systemInstruction: SYSTEM_INSTRUCTION,
       maxOutputTokens: reservation.maxOutputTokens,
@@ -283,11 +287,8 @@ export async function sendMessage(
       error.status !== 429;
 
     if (explicitProviderRejection) {
-      // A resposta HTTP explícita não gerou uma resposta da IA.
-      // Preserva a contagem de requisições, liberando os tokens reservados.
       await settleGroqReservation(db, reservation.reservationId, { totalTokens: 0 }).catch(() => {});
     } else {
-      // Timeout, conexão interrompida e 429 permanecem conservadores.
       await markGroqReservationUncertain(db, reservation.reservationId, {
         retryAfterMs: error.status === 429 ? (error.retryAfterMs ?? 1000) : undefined,
       }).catch(() => {});
@@ -337,4 +338,5 @@ export async function deleteConversation(db, userId, conversationId) {
 export const KLYRA_LIMITS = {
   maxMessageLength: MAX_MESSAGE_LENGTH,
   dailyMessageLimit: DAILY_MESSAGE_LIMIT,
+  dailyTokenBudget: DAILY_TOKEN_BUDGET,
 };

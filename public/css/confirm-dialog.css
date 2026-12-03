@@ -5,7 +5,7 @@
   display: grid;
   place-items: center;
   padding: 20px;
-  background: rgba(3, 8, 27, .76);
+  background: rgba(31, 27, 58, .55);
   backdrop-filter: blur(7px);
   -webkit-backdrop-filter: blur(7px);
   animation: ed-confirm-fade .18s ease-out;
@@ -17,11 +17,11 @@
   width: min(100%, 420px);
   padding: 30px;
   text-align: center;
-  color: var(--fg, #f1f3fa);
-  background: linear-gradient(145deg, var(--card, #111c42), var(--bar, #0d1838));
-  border: 1px solid var(--line, #26356a);
+  color: var(--fg, #1F1B3A);
+  background: var(--card, #FFFFFF);
+  border: 1px solid var(--line, #D9D6EC);
   border-radius: 24px;
-  box-shadow: 0 24px 80px rgba(0, 0, 0, .42);
+  box-shadow: 0 24px 80px rgba(31, 27, 58, .3);
   animation: ed-confirm-rise .22s ease-out;
   max-height: calc(100vh - 40px);
   max-height: calc(100dvh - 40px);
@@ -35,22 +35,22 @@
   width: 58px;
   height: 58px;
   margin: 0 auto 18px;
-  border: 1px solid rgba(255, 138, 138, .35);
+  border: 1px solid #E0A39E;
   border-radius: 18px;
-  color: #ff9b9b;
-  background: rgba(255, 100, 120, .12);
+  color: #B3261E;
+  background: #FBE9E7;
   font: 800 30px "Baloo 2", Nunito, sans-serif;
 }
 
 .ed-confirm-dialog h2 {
   margin: 0 0 10px;
-  color: var(--fg, #f1f3fa);
+  color: var(--fg, #1F1B3A);
   font: 800 27px/1.2 "Baloo 2", Nunito, sans-serif;
 }
 
 .ed-confirm-dialog p {
   margin: 0;
-  color: var(--mut, #a9b3d1);
+  color: var(--mut, #5B5680);
   font: 600 15px/1.6 Nunito, sans-serif;
 }
 
@@ -76,9 +76,9 @@
 }
 
 .ed-confirm-cancel {
-  color: var(--fg, #f1f3fa);
-  background: var(--panel, #0e1838);
-  border: 1px solid var(--line, #26356a);
+  color: var(--fg, #1F1B3A);
+  background: var(--panel, #FFFFFF);
+  border: 1px solid var(--line, #D9D6EC);
 }
 
 .ed-confirm-delete {
@@ -88,7 +88,7 @@
 }
 
 .ed-confirm-actions button:focus-visible {
-  outline: 3px solid var(--pur, #8479dc);
+  outline: 3px solid var(--pur, #3B2F8F);
   outline-offset: 3px;
 }
 

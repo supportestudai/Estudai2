@@ -13,7 +13,7 @@ const sha256 = (value) => createHash('sha256').update(value).digest('hex');
 const EMAIL_VERIFICATION_TTL_MS = 24 * 60 * 60 * 1000;
 const WELCOME_TITLE = 'Bem-vindo(a) ao Estudaí! 🎉';
 const WELCOME_BODY =
-  'Que bom ter você aqui! Explore materiais, entre em comunidades de estudo, compartilhe seus resumos e converse com a Klyra IA. Qualquer dúvida, é só chamar pelo Feedback. Bons estudos!';
+  'Que bom ter você aqui! Explore materiais, entre em comunidades de estudo, compartilhe seus resumos. Qualquer dúvida, é só chamar pelo Feedback. Bons estudos!';
 
 const publicUser = ({ id, name, email, bio, is_admin, created_at }) => ({
   id,

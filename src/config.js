@@ -67,9 +67,31 @@ export function loadConfig(overrides = {}, env = process.env) {
       enabled: Boolean(env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS),
     },
     passwordResetTtlMs: 15 * 60 * 1000,
-    // ---- Klyra IA (Groq) ----
-    geminiApiKey: env.GROQ_API_KEY || env.GEMINI_API_KEY || '',
-    geminiModel: env.GROQ_MODEL || env.GEMINI_MODEL || 'qwen/qwen3.8-27b',
+    // ---- Klyra IA (banco de provedores) ----
+    // Ordem: Groq → OpenRouter → Google Gemini → DeepSeek (+ opcionais se tiverem chave)
+    geminiApiKey: env.GROQ_API_KEY || env.GOOGLE_API_KEY || env.GEMINI_API_KEY || '',
+    geminiModel: env.GROQ_MODEL || env.GOOGLE_MODEL || env.GEMINI_MODEL || 'qwen/qwen3-32b',
+    aiKeys: {
+      groq: env.GROQ_API_KEY || '',
+      openrouter: env.OPENROUTER_API_KEY || '',
+      google: env.GOOGLE_API_KEY || env.GEMINI_API_KEY || '',
+      deepseek: env.DEEPSEEK_API_KEY || '',
+      'xai-grok': env.XAI_API_KEY || '',
+      sambanova: env.SAMBANOVA_API_KEY || '',
+      cerebras: env.CEREBRAS_API_KEY || '',
+    },
+    aiModels: {
+      groq: env.GROQ_MODEL || 'qwen/qwen3-32b',
+      openrouter: env.OPENROUTER_MODEL || 'x-ai/grok-3-mini',
+      google: env.GOOGLE_MODEL || env.GEMINI_MODEL || 'gemini-2.5-flash',
+      deepseek: env.DEEPSEEK_MODEL || 'deepseek-chat',
+      'xai-grok': env.XAI_MODEL || 'grok-3-mini',
+      sambanova: env.SAMBANOVA_MODEL || 'Meta-Llama-3.3-70B-Instruct',
+      cerebras: env.CEREBRAS_MODEL || 'qwen-3.8-27b',
+    },
+    // Supabase (extração de materiais)
+    supabaseUrl: env.SUPABASE_URL || '',
+    supabaseServiceKey: env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_SERVICE_KEY || '',
     ...overrides,
   });
 }
