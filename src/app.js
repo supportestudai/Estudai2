@@ -93,7 +93,7 @@ export function createApp({ config, db, mailer }) {
         if (/\.(png|jpe?g|svg|ico|webp)$/i.test(file)) {
           res.set('Cache-Control', 'public, max-age=604800');
         } else if (/\.(js|css)$/i.test(file)) {
-          res.set('Cache-Control', 'public, max-age=300, s-maxage=3600');
+          res.set('Cache-Control', 'public, max-age=0, s-maxage=3600, must-revalidate');
         } else {
           res.set('Cache-Control', 'public, max-age=0, s-maxage=300, must-revalidate');
         }
