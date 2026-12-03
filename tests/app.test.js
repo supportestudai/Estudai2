@@ -43,6 +43,11 @@ describe('aplicação', () => {
       '/index.html',
       '/plataforma',
       '/plataforma.html',
+      '/apostilas',
+      '/comunidades',
+      '/comunidades/12',
+      '/meus-arquivos',
+      '/leitor/35',
       '/robots.txt',
       '/sitemap.xml',
     ]) {

@@ -101,6 +101,20 @@ export function createApp({ config, db, mailer }) {
     }),
   );
 
+  // Endereços curtos: cada um devolve a página HTML certa (a tela é escolhida pelo JS pelo caminho).
+  // Na Vercel o mesmo mapa está em vercel.json (rewrites).
+  const pageRoutes = {
+    '/plataforma.html': ['/apostilas', '/comunidades', '/comunidades/:id'],
+    '/feed.html': ['/meus-arquivos', '/meus-downloads', '/minhas-comunidades', '/comunidades-administradas'],
+    '/leitor.html': ['/leitor/:a', '/leitor/:a/:b', '/leitor/:a/:b/:c'],
+  };
+  for (const [file, paths] of Object.entries(pageRoutes)) {
+    app.get(paths, (_req, res) => {
+      res.set('Cache-Control', 'public, max-age=0, s-maxage=300, must-revalidate');
+      res.sendFile(file.slice(1), { root: config.publicDir });
+    });
+  }
+
   app.use(cookieParser());
   
   // ATUALIZADO: Aumentado para 10mb (suficiente para o JSON com os links)

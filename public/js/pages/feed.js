@@ -3,6 +3,7 @@ import { $, debounce, escapeHtml } from '../lib/dom.js';
 import { lockScroll, unlockScroll } from '../lib/scroll-lock.js';
 import { initSidebar, setSidebarUser } from '../lib/sidebar.js';
 import '../lib/reader-link.js';
+import { FEED_PATHS, feedViewFromPath, readerPath } from '../lib/routes.js';
 
 const state = {
   me: null,
@@ -67,11 +68,12 @@ async function boot() {
     ]);
     startNotificationPolling();
 
-    // Links vindos de outras páginas (#my-files, #my-downloads, etc.)
-    const hash = (location.hash || '').replace('#', '');
-    if (hash && IN_PAGE_VIEWS.has(hash) && hash !== 'feed') {
-      const link = document.querySelector(`[data-nav="${hash}"]`);
-      link?.click();
+    // Links vindos de outras páginas: /meus-arquivos, /meus-downloads... (e os antigos /feed#my-files)
+    const legacy = (location.hash || '').replace('#', '');
+    const view = feedViewFromPath(location.pathname) ?? (IN_PAGE_VIEWS.has(legacy) ? legacy : null);
+    if (view && view !== 'feed') {
+      history.replaceState(null, '', FEED_PATHS[view]);
+      document.querySelector(`[data-nav="${view}"]`)?.click();
     }
   } catch (err) {
     handleError(err, 'Não foi possível carregar sua área pessoal.');
@@ -167,7 +169,7 @@ function renderFeed() {
           </div>
           <div class="view-meta">Enviado por ${escapeHtml(m.author || 'Usuário')}</div>
         </div>
-        ${/\.pdf$/i.test(m.fileName || '') ? `<a class="btn o sm" data-reader href="/leitor?material=${m.id}" target="_blank" rel="noopener">Visualizar</a>` : ''}<button class="btn p sm" data-act="download" data-id="${m.id}">Baixar novamente</button>
+        ${/\.pdf$/i.test(m.fileName || '') ? `<a class="btn o sm" data-reader href="${readerPath({ material: m.id })}" target="_blank" rel="noopener">Visualizar</a>` : ''}<button class="btn p sm" data-act="download" data-id="${m.id}">Baixar novamente</button>
       </article>
     `,
       )
@@ -201,7 +203,7 @@ function renderFeed() {
         ${m.description ? `<p class="library-description">${escapeHtml(m.description)}</p>` : ''}
         <div class="library-actions">
           <span class="view-meta">${m.downloads || 0} downloads</span>
-          ${/\.pdf$/i.test(m.fileName || '') ? `<a class="btn o sm" data-reader href="/leitor?material=${m.id}" target="_blank" rel="noopener">Visualizar</a>` : ''}<button class="btn p sm" data-act="download" data-id="${m.id}">Baixar</button>
+          ${/\.pdf$/i.test(m.fileName || '') ? `<a class="btn o sm" data-reader href="${readerPath({ material: m.id })}" target="_blank" rel="noopener">Visualizar</a>` : ''}<button class="btn p sm" data-act="download" data-id="${m.id}">Baixar</button>
           ${m.mine ? `<button class="lnk" data-act="delete" data-id="${m.id}">Excluir</button>` : ''}
         </div>
       </div>
@@ -533,7 +535,7 @@ function renderCommunities(items, mineOnly) {
         </p>
         <div class="community-card-bottom">
           <span class="view-meta">${c.members} participantes</span>
-          <a class="btn p sm" href="/plataforma">
+          <a class="btn p sm" href="/apostilas">
             ${mineOnly ? 'Acessar gestão' : 'Abrir comunidade'}
           </a>
         </div>
@@ -638,6 +640,7 @@ document.addEventListener('click', (e) => {
 
     // Antes o título era desenhado ANTES de trocar a tela, então ficava uma tela atrasado.
     state.view = key;
+    if (location.pathname !== FEED_PATHS[key]) history.pushState(null, '', FEED_PATHS[key]);
     renderViewHeader();
     showView(key);
     return;
@@ -709,5 +712,11 @@ $('q').addEventListener(
 );
 $('cat').addEventListener('change', () => loadMaterials());
 $('area')?.addEventListener('change', () => loadMaterials());
+
+// Botão voltar/avançar do navegador entre as telas (/feed, /meus-arquivos...)
+window.addEventListener('popstate', () => {
+  const key = feedViewFromPath(location.pathname) ?? 'feed';
+  document.querySelector(`.side-nav [data-nav="${key}"]`)?.click();
+});
 
 boot();

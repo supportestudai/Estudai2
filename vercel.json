@@ -8,6 +8,46 @@
     {
       "source": "/api/(.*)",
       "destination": "/api"
+    },
+    {
+      "source": "/apostilas",
+      "destination": "/plataforma"
+    },
+    {
+      "source": "/comunidades",
+      "destination": "/plataforma"
+    },
+    {
+      "source": "/comunidades/:id",
+      "destination": "/plataforma"
+    },
+    {
+      "source": "/meus-arquivos",
+      "destination": "/feed"
+    },
+    {
+      "source": "/meus-downloads",
+      "destination": "/feed"
+    },
+    {
+      "source": "/minhas-comunidades",
+      "destination": "/feed"
+    },
+    {
+      "source": "/comunidades-administradas",
+      "destination": "/feed"
+    },
+    {
+      "source": "/leitor/:a",
+      "destination": "/leitor"
+    },
+    {
+      "source": "/leitor/:a/:b",
+      "destination": "/leitor"
+    },
+    {
+      "source": "/leitor/:a/:b/:c",
+      "destination": "/leitor"
     }
   ],
   "headers": [

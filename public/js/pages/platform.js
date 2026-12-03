@@ -8,6 +8,7 @@ mePromise.catch(() => location.replace('/login'));
 import { $, debounce, escapeHtml, ICON_DOWNLOAD, ICON_USERS, initTabs } from '../lib/dom.js';
 import { initSidebar, setSidebarUser } from '../lib/sidebar.js';
 import '../lib/reader-link.js';
+import { platformFromLocation, platformPath, readerPath, roomPath } from '../lib/routes.js';
 
 // Supabase Client: usado SÓ no upload de anexos do chat.
 // Antes era baixado do esm.sh (site de terceiros) em toda visita à página, travando a abertura.
@@ -100,7 +101,7 @@ function renderMaterials() {
               : '') +
             `</div><div class="acts">` +
             (/\.pdf$/i.test(x.fileName || '')
-              ? `<a class="btn o sm" data-reader href="/leitor?material=${x.id}" target="_blank" rel="noopener">Visualizar</a>`
+              ? `<a class="btn o sm" data-reader href="${readerPath({ material: x.id })}" target="_blank" rel="noopener">Visualizar</a>`
               : '') +
             `<button class="btn p sm" data-act="download" data-id="${x.id}">Baixar</button></div></div></div>`
           );
@@ -348,15 +349,15 @@ function dayLabel(iso) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-/** A URL define a tela: #comunidade-12 abre a sala; o resto mostra as abas. */
+/** A URL define a tela: /comunidades/12 abre a sala; /comunidades e /apostilas mostram as abas. */
 function route() {
-  const match = /^#comunidade-(\d+)$/.exec(location.hash);
-  if (match) return void showRoom(Number(match[1]));
+  const { tab, room } = platformFromLocation();
+  if (room) return void showRoom(room);
   stopRoom();
   $('v-room').hidden = true;
   $('v-main').hidden = false;
   $('page-head').hidden = false;
-  const onCommunities = location.hash === '#comunidades';
+  const onCommunities = tab === 'com';
   setTab(onCommunities ? 'com' : 'mat');
   syncSidebar(onCommunities ? 'communities' : 'materials');
   paintHeading(onCommunities);
@@ -393,20 +394,21 @@ function onSidebarNavClick(event) {
   if (!link) return;
   if (event.ctrlKey || event.metaKey || event.shiftKey || event.button === 1) return; // abrir em nova aba
   event.preventDefault();
-  const target = link.dataset.nav === 'communities' ? '#comunidades' : '#apostilas';
-  if (location.hash === target) {
-    route(); // já está nessa URL: o hashchange não dispara, então atualiza na mão
-  } else {
-    location.hash = target; // dispara o hashchange -> route()
-  }
+  goTo(link.dataset.nav === 'communities' ? '/comunidades' : '/apostilas');
+}
+
+/** Troca o endereço (sem recarregar a página) e redesenha a tela. */
+function goTo(path) {
+  if (location.pathname !== path) history.pushState(null, '', path);
+  route();
 }
 
 function openRoom(id) {
-  location.hash = `comunidade-${id}`;
+  goTo(roomPath(id));
 }
 
 function closeRoom() {
-  location.hash = 'comunidades';
+  goTo('/comunidades');
 }
 
 function stopRoom() {
@@ -496,7 +498,7 @@ function attachmentHtml(m, roomId) {
   }
   const reader =
     m.attachmentType === 'application/pdf'
-      ? `<a class="btn p sm" data-reader href="/leitor?c=${roomId}&m=${m.id}" target="_blank" rel="noopener">Abrir</a>`
+      ? `<a class="btn p sm" data-reader href="${readerPath({ c: roomId, m: m.id })}" target="_blank" rel="noopener">Abrir</a>`
       : '';
   return `<div class="att-actions">${reader}<a class="btn o sm" href="${url}" target="_blank" rel="noopener">Baixar</a></div>`;
 }
@@ -807,7 +809,7 @@ function bindEvents() {
   $('sort-com')?.addEventListener('change', loadCommunities);
 
   setTab = initTabs(['mat', 'com'], {
-    onChange: (key) => history.replaceState(null, '', key === 'com' ? '#comunidades' : '#apostilas'),
+    onChange: (key) => history.replaceState(null, '', platformPath({ tab: key })),
   });
 
   $('f-material').addEventListener('submit', addMaterial);
@@ -886,7 +888,7 @@ function bindEvents() {
     });
   });
 
-  window.addEventListener('hashchange', route);
+  window.addEventListener('popstate', route);
   document.addEventListener('click', onSidebarNavClick);
 }
 
@@ -900,8 +902,10 @@ async function logout(event) {
 }
 
 async function start() {
-  const path = location.hash === '#com' || location.hash === '#comunidades' ? 'communities' : 'materials';
-  initSidebar({ active: path });
+  // Endereços antigos (/plataforma#comunidades...) viram os novos sem recarregar
+  const here = platformFromLocation();
+  history.replaceState(null, '', platformPath(here));
+  initSidebar({ active: here.tab === 'com' ? 'communities' : 'materials' });
 
   try {
     state.me = await mePromise;
@@ -925,7 +929,7 @@ async function start() {
   bindEvents();
   loadMaterials();
   // Na aba #comunidades o route() já carrega a lista: evita pedir duas vezes.
-  if (location.hash !== '#comunidades') loadCommunities();
+  if (here.tab !== 'com' || here.room) loadCommunities();
   route();
 }
 

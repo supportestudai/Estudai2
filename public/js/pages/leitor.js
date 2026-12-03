@@ -8,6 +8,7 @@
 import { ApiError, api } from '../lib/api.js';
 import { confirmDialog } from '../lib/confirm-dialog.js';
 import { $, escapeHtml } from '../lib/dom.js';
+import { readerFromLocation, readerPath } from '../lib/routes.js';
 
 const PALETTE = ['#B58A00', '#2E9E6B', '#2F6FDE', '#E0710B', '#8B3FD6', '#D64545'];
 const colorOf = (userId) => PALETTE[Math.abs(Number(userId) || 0) % PALETTE.length];
@@ -481,7 +482,7 @@ const signatureOf = (list) => list.map((a) => a.id).join(',');
 async function ensureSet() {
   if (state.code) return state.code;
   state.code = await api.reader.createSet(state.ref);
-  history.replaceState(null, '', `/leitor?marcacoes=${state.code}`);
+  history.replaceState(null, '', readerPath({ code: state.code }));
   return state.code;
 }
 
@@ -526,7 +527,7 @@ async function refreshAnnotations(manual = false) {
 async function share() {
   try {
     const code = await ensureSet();
-    const url = `${location.origin}/leitor?marcacoes=${code}`;
+    const url = `${location.origin}${readerPath({ code })}`;
     try {
       await navigator.clipboard.writeText(url);
       toast('Link copiado! Quem abrir precisa estar logado e ter acesso ao arquivo.');
@@ -848,16 +849,16 @@ $('rd-back').addEventListener('click', (event) => {
 // Link do "Voltar" quando não há guia de origem (apostilas ou a comunidade onde o arquivo foi enviado)
 function paintBackLink() {
   const ref = state.ref;
-  $('rd-back').href = ref?.c ? `/plataforma#comunidade-${ref.c}` : '/plataforma#apostilas';
+  $('rd-back').href = ref?.c ? `/comunidades/${ref.c}` : '/apostilas';
 }
 
 /* ---------- partida ---------- */
 
-function refFromParams(params) {
-  const material = Number.parseInt(params.get('material'), 10);
+function refFromParams(found) {
+  const material = Number.parseInt(found.material, 10);
   if (Number.isInteger(material) && material > 0) return { material };
-  const c = Number.parseInt(params.get('c'), 10);
-  const m = Number.parseInt(params.get('m'), 10);
+  const c = Number.parseInt(found.c, 10);
+  const m = Number.parseInt(found.m, 10);
   return c > 0 && m > 0 ? { c, m } : null;
 }
 
@@ -873,10 +874,11 @@ async function start() {
     return void location.replace('/login');
   }
 
-  const params = new URLSearchParams(location.search);
+  const params = readerFromLocation();
+  const pageParam = new URLSearchParams(location.search).get('pagina'); // lido antes do endereço ser encurtado
   let setData = null;
   try {
-    const code = params.get('marcacoes');
+    const code = params.code;
     if (code) {
       setData = await api.reader.getSet(code);
       state.code = code;
@@ -889,7 +891,9 @@ async function start() {
     if (!state.code && state.source.mySet) {
       state.code = state.source.mySet;
       setData = await api.reader.getSet(state.code); // volta com as marcações que a pessoa já fez
-      history.replaceState(null, '', `/leitor?marcacoes=${state.code}`);
+      history.replaceState(null, '', readerPath({ code: state.code }));
+    } else if (!state.code && state.ref) {
+      history.replaceState(null, '', readerPath(state.ref)); // link antigo (?material=35) vira /leitor/35
     }
   } catch (err) {
     if (err instanceof ApiError && err.status === 401) return void location.replace('/login');
@@ -925,7 +929,7 @@ async function start() {
   lastWidth = scrollEl.clientWidth;
   applyScale(1);
 
-  const wanted = Number.parseInt(params.get('pagina'), 10);
+  const wanted = Number.parseInt(pageParam, 10);
   if (Number.isFinite(wanted)) scrollToPage(wanted);
 
   setInterval(() => {
