@@ -181,6 +181,15 @@ function hideEmpty() {
   if (els.empty) els.empty.hidden = true;
 }
 
+/** Garante que o bloco de boas-vindas continue no DOM (mesmo oculto). */
+function ensureEmptyInDom(hidden = false) {
+  if (!els.messages || !els.empty) return;
+  if (!els.messages.contains(els.empty)) {
+    els.messages.appendChild(els.empty);
+  }
+  els.empty.hidden = hidden;
+}
+
 function updateAttachChip() {
   if (!els.attachChip) return;
   if (!pendingAttachment) {
@@ -264,14 +273,19 @@ async function openConversation(id) {
       pendingSendRequest = null;
     }
     els.messages.innerHTML = '';
-    hideEmpty();
-
-    for (const msg of data.messages || []) {
-      els.messages.appendChild(renderBubble(msg.role, msg.content));
+    const msgs = data.messages || [];
+    if (msgs.length === 0) {
+      ensureEmptyInDom(false);
+    } else {
+      ensureEmptyInDom(true);
+      for (const msg of msgs) {
+        els.messages.appendChild(renderBubble(msg.role, msg.content));
+      }
+      scrollToBottom();
     }
-    scrollToBottom();
   } catch (err) {
     showError(err.message || 'Não foi possível carregar a conversa.');
+    ensureEmptyInDom(false);
   }
 }
 
@@ -290,14 +304,16 @@ async function createNewConversation() {
     const data = await api.ai.createConversation();
     currentConversationId = data.item.id;
     await loadConversations();
-    els.messages.innerHTML = '';
-    hideEmpty();
+    // Mantém o empty no DOM e mostra a tela de boas-vindas
+    clearMessages();
     pendingAttachment = null;
     updateAttachChip();
     setComposerEnabled(true);
-    els.input.value = '';
-    autoResize();
-    els.input.focus();
+    if (els.input) {
+      els.input.value = '';
+      autoResize();
+      els.input.focus();
+    }
   } catch (err) {
     showError(err.message || 'Não foi possível criar a conversa.');
   }
@@ -738,7 +754,24 @@ async function init() {
   });
 
   els.btnHistory?.addEventListener('click', () => {
+    const willOpen = !els.klyraSidebar?.classList.contains('open');
     els.klyraSidebar?.classList.toggle('open');
+    // Ao fechar o histórico sem escolher conversa, garante que a tela não fique em branco
+    if (!willOpen) {
+      const hasBubbles = els.messages?.querySelector('.msg-bubble');
+      if (!hasBubbles) ensureEmptyInDom(false);
+    }
+  });
+
+  // Ao abrir o menu lateral do app, fecha o histórico da Klyra (evita tela vazia no mobile)
+  document.querySelectorAll('#menu-toggle, .menu-toggle').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (els.klyraSidebar?.classList.contains('open')) {
+        els.klyraSidebar.classList.remove('open');
+        const hasBubbles = els.messages?.querySelector('.msg-bubble');
+        if (!hasBubbles) ensureEmptyInDom(false);
+      }
+    });
   });
 
   els.btnAttach?.addEventListener('click', () => els.fileInput?.click());

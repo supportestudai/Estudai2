@@ -177,15 +177,16 @@
   margin-bottom: 4px;
 }
 
+/* Composer — fundo branco + divisãozinha */
 .klyra-composer {
-  border-top: 1px solid var(--line);
-  background: var(--bar);
-  padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line, #d9d6ec);
+  background: #fff;
+  padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px));
 }
 
 .klyra-composer form {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   align-items: flex-end;
   max-width: 900px;
   margin: 0 auto;
@@ -193,24 +194,59 @@
 
 .klyra-composer textarea {
   flex: 1;
-  min-height: 48px;
+  min-height: 44px;
   max-height: 160px;
   resize: none;
-  border-radius: 14px;
-  padding: 12px 14px;
+  border: 1px solid var(--line, #d9d6ec);
+  border-radius: 16px;
+  padding: 11px 14px;
   font-size: 15px;
+  line-height: 1.45;
+  background: #fff;
+  color: var(--fg, #1f1b3a);
+}
+
+.klyra-composer textarea::placeholder {
+  color: #8b86a8;
+}
+
+.klyra-composer textarea:focus {
+  outline: none;
+  border-color: var(--pur, #3b2f8f);
+  box-shadow: 0 0 0 3px rgba(59, 47, 143, 0.15);
 }
 
 .klyra-composer .btn {
-  padding: 12px 20px;
+  padding: 11px 18px;
   flex-shrink: 0;
+  border-radius: 14px;
+  font-weight: 700;
+  background: var(--pur, #3b2f8f);
+  color: #fff;
+  border: 2px solid var(--pur, #3b2f8f);
 }
 
 .klyra-meta {
-  font-size: 12px;
-  color: var(--mut);
-  margin-top: 6px;
+  font-size: 12.5px;
+  color: var(--pur, #3b2f8f);
+  margin-top: 8px;
   text-align: center;
+  font-weight: 600;
+}
+
+html[data-theme="dark"] .klyra-composer {
+  background: var(--panel, #1a1535);
+  border-top-color: var(--line);
+}
+
+html[data-theme="dark"] .klyra-composer textarea {
+  background: var(--field, #12101f);
+  color: var(--fg);
+  border-color: var(--line);
+}
+
+html[data-theme="dark"] .klyra-meta {
+  color: #c8c3f0;
 }
 
 .klyra-typing {
@@ -313,15 +349,38 @@
 
 .attach-btn {
   flex-shrink: 0;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  color: var(--mut);
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  color: var(--pur, #3b2f8f);
+  background: #fff;
+  border: 1px solid var(--line, #d9d6ec);
+  box-shadow: 0 1px 2px rgba(31, 27, 58, 0.05);
+  transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .attach-btn:hover {
-  color: var(--fg);
-  background: var(--card);
+  color: #fff;
+  background: var(--pur, #3b2f8f);
+  border-color: var(--pur, #3b2f8f);
+  transform: translateY(-1px);
+}
+
+.attach-btn:active {
+  transform: translateY(0);
+}
+
+html[data-theme="dark"] .attach-btn {
+  color: #5b5680;
+  background: #fff;
+  border-color: transparent;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+html[data-theme="dark"] .attach-btn:hover {
+  color: #3b2f8f;
+  background: #f4f2ff;
+  border-color: transparent;
 }
 
 .klyra-attach-chip {
@@ -587,27 +646,35 @@
 
   /* Campo de digitar: texto em cima (largura total) e botões embaixo */
   .klyra-composer {
-    padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+    padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px));
   }
   .klyra-composer form {
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
+    padding: 8px;
+    border-radius: 20px;
   }
   .klyra-composer textarea {
     order: -1;
     flex: 1 1 100%;
-    min-height: 70px; /* cabe o texto de ajuda em 2 linhas sem cortar */
+    min-height: 64px;
     line-height: 1.4;
     font-size: 16px; /* 16px evita o zoom automático ao tocar no campo */
+    border-radius: 14px;
   }
-  .klyra-composer .attach-btn { width: 44px; height: 44px; }
+  .klyra-composer .attach-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+  }
   .klyra-composer .btn {
     margin-left: auto;
     min-height: 44px;
-    padding: 10px 28px;
+    padding: 10px 24px;
+    border-radius: 14px;
   }
-  .klyra-meta { margin-top: 4px; }
+  .klyra-meta { margin-top: 8px; }
 
   .klyra-modal-card.materials-picker { max-height: min(86vh, 620px); max-height: min(86dvh, 620px); }
 }
